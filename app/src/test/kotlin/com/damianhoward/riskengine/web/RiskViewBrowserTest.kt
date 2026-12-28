@@ -2,6 +2,7 @@ package com.damianhoward.riskengine.web
 
 import com.damianhoward.riskengine.report.RiskReportAssembler
 import com.microsoft.playwright.Browser
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Playwright
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -51,6 +52,29 @@ class RiskViewBrowserTest {
         assertThat(page.locator("#st-valuation")).not().hasText("—")
         assertThat(page.locator("#st-var")).not().hasText("—")
         assertThat(page.locator("#reqs")).hasText("1")
+    }
+
+    @Test
+    fun `quotes vega and rho per point and theta per day`() {
+        val page = open()
+
+        fun greek(name: String) =
+            page
+                .locator("#report .report-block")
+                .first()
+                .locator("tr")
+                .filter(Locator.FilterOptions().setHasText(name))
+        assertThat(greek("vega")).hasText("vega per 1% vol-8.81")
+        assertThat(greek("theta")).hasText("theta per day1.25")
+        assertThat(greek("rho")).hasText("rho per 1% rate-13.98")
+        // One day passes between the sample's marks, so a day of theta is the theta line of the PnL.
+        val pnlTheta =
+            page
+                .locator("#report .report-block")
+                .last()
+                .locator("tr")
+                .filter(Locator.FilterOptions().setHasText("theta"))
+        assertThat(pnlTheta).hasText("theta1.25")
     }
 
     @Test
