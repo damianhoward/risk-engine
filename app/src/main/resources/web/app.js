@@ -72,6 +72,7 @@ function renderStats(r, pct) {
   }
 }
 
+// Delta and gamma are money per point of spot, not a contract count.
 // The report carries raw derivatives: vega and rho per 1.00 of volatility and rate, theta per year.
 // A desk quotes them per point and per day, so the page converts and names the unit.
 const unit = (greek, per) => `${greek} <span class="unit">${per}</span>`;
@@ -82,11 +83,11 @@ function render(r) {
     "Greeks",
     null,
     rows([
-      ["delta", signed(g.delta)],
-      ["gamma", signed(g.gamma)],
-      [unit("vega", "per 1% vol"), signed(g.vega / 100)],
-      [unit("theta", "per day"), signed(g.theta / 365)],
-      [unit("rho", "per 1% rate"), signed(g.rho / 100)],
+      [unit("delta", "/ pt"), signed(g.delta)],
+      [unit("gamma", "/ pt²"), signed(g.gamma)],
+      [unit("vega", "/ vol pt"), signed(g.vega / 100)],
+      [unit("theta", "/ day"), signed(g.theta / 365)],
+      [unit("rho", "/ rate pt"), signed(g.rho / 100)],
     ]),
   );
 
@@ -94,7 +95,8 @@ function render(r) {
   const v = r.var;
   const varBlock = block(
     "Value at Risk / ES",
-    `${pct}%`,
+    // The horizon is the period of the scenario returns, and the server's are daily.
+    `1D · ${pct}%`,
     `<table class="risk">
        <thead><tr><th>method</th><th>VaR</th><th>ES</th></tr></thead>
        <tbody>
@@ -110,7 +112,8 @@ function render(r) {
     blocks.push(
       block(
         "PnL Explain",
-        null,
+        // The server sets the prior mark one day back.
+        "vs prior day",
         rows([
           ["actual", signed(p.actual)],
           ["delta", signed(p.delta)],

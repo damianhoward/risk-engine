@@ -64,9 +64,21 @@ class RiskViewBrowserTest {
                 .first()
                 .locator("tr")
                 .filter(Locator.FilterOptions().setHasText(name))
-        assertThat(greek("vega")).hasText("vega per 1% vol-8.81")
-        assertThat(greek("theta")).hasText("theta per day1.25")
-        assertThat(greek("rho")).hasText("rho per 1% rate-13.98")
+        assertThat(greek("delta")).hasText("delta / pt22.09")
+        assertThat(greek("gamma")).hasText("gamma / pt²-5.00")
+        assertThat(greek("vega")).hasText("vega / vol pt-8.81")
+        assertThat(greek("theta")).hasText("theta / day1.25")
+        assertThat(greek("rho")).hasText("rho / rate pt-13.98")
+    }
+
+    @Test
+    fun `names the VaR horizon and what the PnL is measured against`() {
+        val page = open()
+        val headings = page.locator("#report .report-block h3 .sub")
+        assertThat(headings).hasText(arrayOf("1D · 99%", "vs prior day"))
+        page.locator("[name=confidence]").fill("95")
+        page.locator("[name=confidence]").blur()
+        assertThat(headings.first()).hasText("1D · 95%")
     }
 
     @Test
