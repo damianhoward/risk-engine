@@ -72,6 +72,10 @@ function renderStats(r, pct) {
   }
 }
 
+// The report carries raw derivatives: vega and rho per 1.00 of volatility and rate, theta per year.
+// A desk quotes them per point and per day, so the page converts and names the unit.
+const unit = (greek, per) => `${greek} <span class="unit">${per}</span>`;
+
 function render(r) {
   const g = r.greeks;
   const greeks = block(
@@ -80,9 +84,9 @@ function render(r) {
     rows([
       ["delta", signed(g.delta)],
       ["gamma", signed(g.gamma)],
-      ["vega", signed(g.vega)],
-      ["theta", signed(g.theta)],
-      ["rho", signed(g.rho)],
+      [unit("vega", "per 1% vol"), signed(g.vega / 100)],
+      [unit("theta", "per day"), signed(g.theta / 365)],
+      [unit("rho", "per 1% rate"), signed(g.rho / 100)],
     ]),
   );
 

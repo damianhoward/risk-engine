@@ -261,6 +261,11 @@ table.risk td:first-child {
   color: var(--ink-3);
 }
 
+table.risk .unit {
+  font-size: 9.5px;
+  color: var(--ink-4);
+}
+
 table.risk thead th {
   font-size: 9.5px;
   font-weight: 600;
