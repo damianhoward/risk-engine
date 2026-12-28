@@ -50,7 +50,23 @@ class ReportRequestTest {
     fun `a supplied prior spot builds a prior mark one day back`() {
         val inputs = ReportRequest.parse(mapOf("priorSpot" to "41.00"), sample)
         assertEquals(Money.of("41.00"), inputs.priorMarket!!.spot)
+        assertEquals(inputs.market.volatility, inputs.priorMarket!!.volatility, "volatility left out did not move")
         assertTrue(inputs.priorMarket!!.timeToExpiry > inputs.market.timeToExpiry)
+    }
+
+    @Test
+    fun `a supplied prior volatility builds a prior mark one day back`() {
+        val inputs = ReportRequest.parse(mapOf("priorVolatility" to "0.25"), sample)
+        assertEquals(0.25, inputs.priorMarket!!.volatility)
+        assertEquals(inputs.market.spot, inputs.priorMarket!!.spot, "spot left out did not move")
+        assertTrue(inputs.priorMarket!!.timeToExpiry > inputs.market.timeToExpiry)
+    }
+
+    @Test
+    fun `an unusable prior volatility is rejected`() {
+        for (raw in listOf("high", "-0.1", "NaN")) {
+            assertThrows(IllegalArgumentException::class.java, { ReportRequest.parse(mapOf("priorVolatility" to raw), sample) }, raw)
+        }
     }
 
     @Test
@@ -84,6 +100,7 @@ class ReportRequestTest {
                 "strike" to "",
                 "optionType" to "",
                 "priorSpot" to "",
+                "priorVolatility" to "",
             )
         val inputs = ReportRequest.parse(blanks, sample)
         assertEquals(sample.portfolio, inputs.portfolio)

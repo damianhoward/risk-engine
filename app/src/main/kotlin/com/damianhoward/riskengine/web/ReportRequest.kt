@@ -55,13 +55,20 @@ object ReportRequest {
                 timeToExpiry = double(params, "timeToExpiry", defaults.market.timeToExpiry),
             )
 
-        // A prior mark drives the day's PnL; when the caller sends one, roll expiry back a day so
-        // time runs forward to the current mark (PnlExplainer requires it). Absent, the sample's
+        // A prior mark drives the day's PnL; when the caller sends either half of one, roll expiry
+        // back a day so time runs forward to the current mark (PnlExplainer requires it). A half
+        // left out did not move, so its line of the attribution is zero. With neither, the sample's
         // own prior stands in, so an unparameterised request still shows the full report.
         val priorMarket =
-            given(params, "priorSpot")?.let { raw ->
-                market.copy(spot = parseMoney("priorSpot", raw), timeToExpiry = market.timeToExpiry + 1.0 / 365)
-            } ?: defaults.priorMarket
+            if (given(params, "priorSpot") == null && given(params, "priorVolatility") == null) {
+                defaults.priorMarket
+            } else {
+                market.copy(
+                    spot = money(params, "priorSpot", market.spot),
+                    volatility = double(params, "priorVolatility", market.volatility),
+                    timeToExpiry = market.timeToExpiry + 1.0 / 365,
+                )
+            }
 
         return ReportInputs(Portfolio(positions), market, priorMarket, double(params, "confidence", defaults.confidence))
     }

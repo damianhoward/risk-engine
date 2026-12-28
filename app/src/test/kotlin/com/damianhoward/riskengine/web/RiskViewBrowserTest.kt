@@ -67,14 +67,37 @@ class RiskViewBrowserTest {
         assertThat(greek("vega")).hasText("vega per 1% vol-8.81")
         assertThat(greek("theta")).hasText("theta per day1.25")
         assertThat(greek("rho")).hasText("rho per 1% rate-13.98")
-        // One day passes between the sample's marks, so a day of theta is the theta line of the PnL.
-        val pnlTheta =
+    }
+
+    @Test
+    fun `the vega line follows the move from the prior volatility`() {
+        val page = open()
+
+        fun pnl(name: String) =
             page
                 .locator("#report .report-block")
                 .last()
                 .locator("tr")
-                .filter(Locator.FilterOptions().setHasText("theta"))
-        assertThat(pnlTheta).hasText("theta1.25")
+                .filter(Locator.FilterOptions().setHasText(name))
+        // Half a point of volatility on the start-of-day vega; short the call, so a rise costs money.
+        assertThat(pnl("vega")).hasText("vega-4.06")
+
+        page.locator("[name=priorVolatility]").fill("0.20")
+        page.locator("[name=priorVolatility]").blur()
+        assertThat(pnl("vega")).hasText("vega0.00")
+        // The form and the sample's own prior are now the same but for volatility, a day apart.
+        assertThat(pnl("theta")).hasText("theta1.25")
+    }
+
+    @Test
+    fun `the form opens on the sample's own prior mark`() {
+        val page = open()
+        val explain = page.locator("#report .report-block").last()
+        val onLoad = checkNotNull(explain.textContent())
+        // The first report is the sample's; recomputing posts the form. They have to agree.
+        page.locator(".recompute").click()
+        assertThat(page.locator("#reqs")).hasText("2")
+        assertThat(explain).hasText(onLoad)
     }
 
     @Test

@@ -125,13 +125,13 @@ Value at Risk / Expected Shortfall (99% confidence)
   historical           32.05         32.05
 
 PnL explain
-  actual              -11.13
-  delta               -11.54
-  gamma                -0.81
-  vega                  0.00
-  theta                 1.25
+  actual              -15.23
+  delta               -11.23
+  gamma                -0.82
+  vega                 -4.06
+  theta                 1.24
   rho                   0.00
-  residual             -0.03
+  residual             -0.35
 ```
 
 The two VaR rows sit together on purpose: on this short-gamma option book historical simulation comes in below the delta-normal number, the same divergence `VarMethodComparisonTest` asserts. `RiskReport` computes on the tested library and serialises exactly; rounding for display lives only in the renderer.

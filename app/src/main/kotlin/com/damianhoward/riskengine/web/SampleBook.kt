@@ -36,8 +36,9 @@ data class SampleBook(
             return SampleBook(
                 portfolio = Portfolio.of(Position(Equity, 100.0), Position(call, -100.0)),
                 market = market,
-                // Yesterday's mark: spot a touch higher, one more day to expiry (time runs forward to today).
-                priorMarket = market.copy(spot = Money.of("42.60"), timeToExpiry = 0.5 + 1.0 / 365),
+                // Yesterday's mark: spot a touch higher and volatility half a point lower, the way the two
+                // usually move against each other, and one more day to expiry (time runs forward to today).
+                priorMarket = market.copy(spot = Money.of("42.60"), volatility = 0.195, timeToExpiry = 0.5 + 1.0 / 365),
                 scenarioReturns = dailyReturns(),
                 confidence = 0.99,
             )
